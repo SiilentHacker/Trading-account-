@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NVT Institutional Asset Vault | Imran Uddinjisan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070b14;
+      color: #f8fafc;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.92), rgba(11, 15, 25, 0.96));
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.65);
+    }
+    .glass-card-red {
+      background: linear-gradient(145deg, rgba(24, 16, 26, 0.95), rgba(13, 15, 25, 0.98));
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      box-shadow: 0 18px 40px -15px rgba(244, 63, 94, 0.14);
+    }
+    .pulse-dot {
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-rose-500 selection:text-white">
+
+  <!-- Top Institutional Navigation & Live Clock Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center font-bold text-slate-950 text-lg shadow-lg shadow-emerald-500/20">
+          NV
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">NEXUS VAULT</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Verified Custody
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Digital Asset Terminal &amp; Locked Equity Ledger</p>
+        </div>
+      </div>
+
+      <!-- Live Real-Time Clock -->
+      <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 px-4 py-2 rounded-xl">
+        <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+        <div class="text-right">
+          <div id="liveTime" class="font-mono-num text-sm sm:text-base font-bold text-white tracking-wide">--:--:-- --</div>
+          <div id="liveDate" class="text-[11px] text-slate-400 font-medium">Loading live date...</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Account Holder & Balance Overview Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Wallet Account & Holder Identity Card -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-emerald-500/5 blur-2xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-semibold uppercase tracking-widest text-slate-400">Wallet Account Profile</span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              Term Locked Until 2030
+            </span>
+          </div>
+
+          <div class="space-y-1 mb-5">
+            <p class="text-xs text-slate-400">Account Holder Name</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Imran Uddinjisan</h1>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Account Number</p>
+              <p id="accountNumberText" class="font-mono-num text-base sm:text-lg font-bold text-cyan-400 tracking-wider mt-0.5">1131704218</p>
+            </div>
+            <button onclick="copyAccountNumber()" id="copyAccBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Copy ID
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <span class="text-slate-400 block">Initial Invested Capital</span>
+            <span class="font-mono-num font-bold text-white text-sm">$45,000.00</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Nov 28, 2024</span>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-400 block">Prior Withdrawals (8x)</span>
+            <span class="font-mono-num font-bold text-amber-400 text-sm">$18,000.00</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Up to Nov 28, 2024</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Synced Wallet Balance & Drawdown Summary Card -->
+      <div id="balanceCard" class="lg:col-span-7 glass-card-red rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden transition-colors duration-300">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Live Wallet Portfolio Balance</p>
+              <span class="text-[10px] font-mono-num uppercase px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold">
+                LIVE SYNCED TO NVT
+              </span>
+            </div>
+            <div class="flex items-baseline gap-3 mt-2">
+              <span id="walletBalanceDisplay" class="font-mono-num text-3xl sm:text-5xl font-extrabold text-white tracking-tight transition-colors duration-200">$26,000.00</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">USD</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <span id="livePnlBadge" class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                ▼ -$19,000.00 (-42.22%) Unrealized Loss
+              </span>
+              <span id="tickDeltaBadge" class="font-mono-num text-xs font-semibold px-2 py-1 rounded-md bg-slate-900 text-rose-400 border border-slate-800">
+                Tick: -$0.00
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 text-right">
+            <p class="text-[11px] text-slate-400 uppercase tracking-wider">Active Asset Holding</p>
+            <p class="font-mono-num text-lg font-bold text-white mt-0.5"><span id="assetUnitsDisplay">1.083333</span> NVT</p>
+            <p class="text-[11px] text-rose-400 mt-0.5">Entry Cost: $45,000.00 (Nov 28, 2024)</p>
+          </div>
+        </div>
+
+        <!-- Investment & Drawdown Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-slate-800/80">
+          <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800/70">
+            <p class="text-[11px] text-slate-400">Invested (Nov 28, 2024)</p>
+            <p class="font-mono-num text-sm sm:text-base font-bold text-white mt-0.5">$45,000.00</p>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800/70">
+            <p class="text-[11px] text-slate-400">Net Drawdown Loss</p>
+            <p id="netLossMetric" class="font-mono-num text-sm sm:text-base font-bold text-rose-400 mt-0.5">-$19,000.00</p>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800/70">
+            <p class="text-[11px] text-slate-400">Target Portfolio</p>
+            <p class="font-mono-num text-sm sm:text-base font-bold text-cyan-400 mt-0.5">$58,000.00</p>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800/70">
+            <p class="text-[11px] text-slate-400">Available Cash</p>
+            <p id="availableCashDisplay" class="font-mono-num text-sm sm:text-base font-bold text-slate-200 mt-0.5">$0.00</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Market Chart & Buy/Sell + Target Per-Unit Calculator -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Live Fluctuating Asset Graph (8 Columns) -->
+      <div class="lg:col-span-8 glass-card rounded-2xl p-6 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-lg font-bold text-white">Nexus Vault Token (NVT / USD)</h2>
+              <span id="priceChangeBadge" class="font-mono-num text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                -42.22%
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Bearish drawdown trajectory from Nov 28, 2024 entry ($41,538.46/NVT) • Live tick updates every 1.5s</p>
+          </div>
+
+          <div class="text-right">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Live Coin Price</p>
+            <p id="liveAssetPrice" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-rose-400 transition-colors duration-200">$24,000.00</p>
+          </div>
+        </div>
+
+        <!-- Chart Canvas -->
+        <div class="relative w-full h-72 sm:h-80 my-2">
+          <canvas id="assetChart"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-xs text-slate-400">
+          <span>Entry Cost Basis (Nov 28, 2024): <strong class="text-slate-200 font-mono-num">$41,538.46 / NVT</strong></span>
+          <span>Session Range: <strong id="sessionRange" class="text-slate-200 font-mono-num">$23,280.00 – $24,720.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Right Column: Buy / Sell Execution & $58k Target Per-Unit Calculator (4 Columns) -->
+      <div class="lg:col-span-4 space-y-6">
+        
+        <!-- Buy / Sell Asset Panel -->
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-white">Trade NVT Asset</h3>
+            <span class="text-xs text-slate-400 font-mono-num">1 NVT = <span id="miniPriceTag">$24,000.00</span></span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="tradeAmountUsd" class="block text-xs font-medium text-slate-400 mb-1.5">Order Amount (USD)</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono-num font-bold">$</span>
+                <input type="number" id="tradeAmountUsd" value="1000" min="10" step="10"
+                  class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl pl-8 pr-4 py-2.5 font-mono-num text-sm text-white" />
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5 flex justify-between">
+                <span>Estimated Units:</span>
+                <span id="estimatedUnits" class="font-mono-num text-slate-200 font-semibold">0.041667 NVT</span>
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button onclick="handleBuyAsset()"
+                class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                Buy NVT
+              </button>
+              <button onclick="openSellLockModal()"
+                class="w-full py-3 px-4 rounded-xl bg-rose-500/90 hover:bg-rose-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-rose-500/20 transition cursor-pointer flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Sell NVT
+              </button>
+            </div>
+
+            <div id="tradeFeedback" class="hidden text-xs rounded-lg p-2.5 border"></div>
+          </div>
+        </div>
+
+        <!-- $58,000 Price Target Per-Unit Calculator -->
+        <div class="glass-card rounded-2xl p-6 border-cyan-500/30">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Price Target Calculator</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-mono-num">GOAL: $58K</span>
+          </div>
+
+          <div class="mb-4">
+            <label for="targetPortfolioInput" class="block text-xs text-slate-400 mb-1">Target Portfolio Value (USD)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-400 font-mono-num font-bold">$</span>
+              <input type="number" id="targetPortfolioInput" value="58000" min="100" step="500"
+                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl pl-8 pr-4 py-2 font-mono-num text-sm font-bold text-white" />
+            </div>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400">Your Total NVT Units:</span>
+              <span id="calcUnitsDisplay" class="font-mono-num font-semibold text-white">1.083333 NVT</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-400">Required Per-Unit Price:</span>
+              <span id="targetPerUnitPrice" class="font-mono-num text-base font-extrabold text-cyan-400">$53,538.46</span>
+            </div>
+            <div class="flex justify-between items-center text-xs pt-2 border-t border-slate-800/80">
+              <span class="text-slate-400">Upside Needed From Now:</span>
+              <span id="targetUpsidePct" class="font-mono-num font-semibold text-emerald-400">+123.08%</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+            Formula: <span class="font-mono-num text-slate-300">(Target Value − Cash) ÷ Held Units</span>. Automatically updates if you buy more NVT.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Withdrawal History Ledger (8 Withdrawals Totaling $18,000 up to Nov 28, 2024) -->
+    <section class="glass-card rounded-2xl p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <h3 class="text-lg font-bold text-white">Completed Withdrawal Ledger</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Historical disbursements processed through November 28, 2024 (8 installments)</p>
+        </div>
+        <div class="flex items-center gap-3 bg-slate-950/80 border border-slate-800 px-4 py-2 rounded-xl">
+          <span class="text-xs text-slate-400">Total Withdrawn:</span>
+          <span class="font-mono-num text-base font-bold text-amber-400">$18,000.00</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">Transaction ID</th>
+              <th class="py-3 px-4">Settlement Date</th>
+              <th class="py-3 px-4">Destination Account</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Amount (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="withdrawalTableBody" class="divide-y divide-slate-800/60 text-sm">
+            <!-- Populated by JS -->
+          </tbody>
+          <tfoot>
+            <tr class="border-t-2 border-slate-700 bg-slate-900/40 font-semibold">
+              <td colspan="5" class="py-3.5 px-4 text-xs uppercase tracking-wider text-slate-300">
+                Cumulative Withdrawn Balance (Up to November 28, 2024)
+              </td>
+              <td class="py-3.5 px-4 text-right font-mono-num text-base font-bold text-amber-400">
+                $18,000.00
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sell Restriction Lock Modal (September 26, 2030 - Thursday) -->
+  <div id="sellLockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#0f172a] border border-rose-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+      <div class="h-12 w-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+
+      <h3 class="text-xl font-bold text-white">Asset Liquidation Locked</h3>
+      <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+        Selling or liquidating <strong class="text-white">NVT</strong> holdings under Account <span class="font-mono-num text-cyan-400">1131704218</span> is restricted under a fixed maturity smart-lock agreement.
+      </p>
+
+      <div class="mt-4 bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-400">Scheduled Unlock Date:</span>
+          <span class="font-bold text-amber-400">September 26, 2030</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-400">Unlock Day of Week:</span>
+          <span class="font-bold text-emerald-400">Thursday</span>
+        </div>
+        <div class="flex justify-between text-xs pt-2 border-t border-slate-800/80">
+          <span class="text-slate-400">Time Remaining:</span>
+          <span id="unlockCountdown" class="font-mono-num text-slate-200 font-semibold">Calculating...</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-400 mt-3">
+        You will be able to execute sell orders starting <strong class="text-slate-200">Thursday, September 26, 2030</strong>.
+      </p>
+
+      <button onclick="closeSellLockModal()"
+        class="mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition cursor-pointer">
+        Acknowledge &amp; Close
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. LIVE CLOCK & UNLOCK COUNTDOWN
+    // ==========================================
+    const unlockTargetDate = new Date('2030-09-26T00:00:00');
+
+    function updateLiveClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      const dateStr = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      document.getElementById('liveTime').textContent = timeStr;
+      document.getElementById('liveDate').textContent = dateStr;
+
+      // Update modal countdown if open
+      const diffMs = unlockTargetDate - now;
+      const countdownEl = document.getElementById('unlockCountdown');
+      if (countdownEl) {
+        if (diffMs <= 0) {
+          countdownEl.textContent = 'Unlocked';
+        } else {
+          const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+          const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+          countdownEl.textContent = `${days.toLocaleString()}d ${hours}h ${mins}m`;
+        }
+      }
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    // ==========================================
+    // 2. PORTFOLIO STATE (SYNCED TO COIN PRICE)
+    // ==========================================
+    // Initial investment: $45,000 on Nov 28, 2024
+    // Initial asset price at Nov 28, 2024 entry: $41,538.46 per NVT -> 1.08333333 NVT
+    // Current base price: $24,000.00 per NVT -> 1.08333333 * $24,000 = $26,000.00 Wallet Balance
+    const INITIAL_INVESTMENT = 45000.00;
+    const ENTRY_UNIT_PRICE = 41538.4615;
+    let availableCash = 0.00;
+    let heldUnits = 26000.00 / 24000.00; // 1.08333333 NVT
+    let currentAssetPrice = 24000.00;
+    let previousWalletBalance = 26000.00;
+    let sessionLow = 23280.00;
+    let sessionHigh = 24720.00;
+
+    function formatCurrency(val) {
+      return '$' + val.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatSignedCurrency(val) {
+      const sign = val >= 0 ? '+' : '-';
+      return `${sign}$${Math.abs(val).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    function updatePortfolioMetrics() {
+      const currentHoldingValue = heldUnits * currentAssetPrice;
+      const totalPortfolioBalance = currentHoldingValue + availableCash;
+      const tickDiff = totalPortfolioBalance - previousWalletBalance;
+      previousWalletBalance = totalPortfolioBalance;
+
+      // Unrealized loss against $45,000 invested capital
+      const netUnrealizedPnl = totalPortfolioBalance - INITIAL_INVESTMENT;
+      const netUnrealizedPct = (netUnrealizedPnl / INITIAL_INVESTMENT) * 100;
+
+      // Update main wallet balance display
+      const balanceEl = document.getElementById('walletBalanceDisplay');
+      balanceEl.textContent = formatCurrency(totalPortfolioBalance);
+
+      // Flash color briefly on tick up/down while maintaining overall loss state
+      if (tickDiff > 0.005) {
+        balanceEl.classList.remove('text-white', 'text-rose-300');
+        balanceEl.classList.add('text-emerald-300');
+      } else if (tickDiff < -0.005) {
+        balanceEl.classList.remove('text-white', 'text-emerald-300');
+        balanceEl.classList.add('text-rose-300');
+      }
+      setTimeout(() => {
+        balanceEl.classList.remove('text-emerald-300', 'text-rose-300');
+        balanceEl.classList.add('text-white');
+      }, 450);
+
+      // Update Unrealized Loss Badge
+      const pnlBadge = document.getElementById('livePnlBadge');
+      const isLoss = netUnrealizedPnl < 0;
+      pnlBadge.textContent = `${isLoss ? '▼' : '▲'} ${formatSignedCurrency(netUnrealizedPnl)} (${netUnrealizedPct >= 0 ? '+' : ''}${netUnrealizedPct.toFixed(2)}%) ${isLoss ? 'Unrealized Loss' : 'Unrealized Gain'}`;
+      pnlBadge.className = isLoss
+        ? 'font-mono-num text-xs font-bold px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30'
+        : 'font-mono-num text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+
+      // Update Tick Delta Badge
+      const tickBadge = document.getElementById('tickDeltaBadge');
+      const tickUp = tickDiff >= 0;
+      tickBadge.textContent = `Tick: ${formatSignedCurrency(tickDiff)}`;
+      tickBadge.className = tickUp
+        ? 'font-mono-num text-xs font-semibold px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+        : 'font-mono-num text-xs font-semibold px-2 py-1 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20';
+
+      // Update Net Drawdown Loss card
+      const netLossEl = document.getElementById('netLossMetric');
+      netLossEl.textContent = formatSignedCurrency(netUnrealizedPnl);
+      netLossEl.className = isLoss
+        ? 'font-mono-num text-sm sm:text-base font-bold text-rose-400 mt-0.5'
+        : 'font-mono-num text-sm sm:text-base font-bold text-emerald-400 mt-0.5';
+
+      document.getElementById('availableCashDisplay').textContent = formatCurrency(availableCash);
+      document.getElementById('assetUnitsDisplay').textContent = heldUnits.toFixed(6);
+      document.getElementById('calcUnitsDisplay').textContent = `${heldUnits.toFixed(6)} NVT`;
+
+      // Update order unit estimate
+      const orderUsd = parseFloat(document.getElementById('tradeAmountUsd').value) || 0;
+      const estUnits = orderUsd / currentAssetPrice;
+      document.getElementById('estimatedUnits').textContent = `${estUnits.toFixed(6)} NVT`;
+
+      // Update Target Per-Unit Calculator ($58,000 default)
+      const targetPortfolio = parseFloat(document.getElementById('targetPortfolioInput').value) || 58000;
+      const requiredEquityFromUnits = Math.max(0, targetPortfolio - availableCash);
+      const requiredPerUnit = requiredEquityFromUnits / heldUnits;
+      const upsidePct = ((requiredPerUnit - currentAssetPrice) / currentAssetPrice) * 100;
+
+      document.getElementById('targetPerUnitPrice').textContent = formatCurrency(requiredPerUnit);
+      const upsideEl = document.getElementById('targetUpsidePct');
+      upsideEl.textContent = `${upsidePct >= 0 ? '+' : ''}${upsidePct.toFixed(2)}%`;
+      upsideEl.className = upsidePct >= 0
+        ? 'font-mono-num font-semibold text-emerald-400'
+        : 'font-mono-num font-semibold text-rose-400';
+    }
+
+    document.getElementById('tradeAmountUsd').addEventListener('input', updatePortfolioMetrics);
+    document.getElementById('targetPortfolioInput').addEventListener('input', updatePortfolioMetrics);
+
+    // ==========================================
+    // 3. INTERACTIVE BEARISH LOSS GRAPH (CHART.JS)
+    // ==========================================
+    const ctx = document.getElementById('assetChart').getContext('2d');
+
+    const redGradient = ctx.createLinearGradient(0, 0, 0, 320);
+    redGradient.addColorStop(0, 'rgba(244, 63, 94, 0.34)');
+    redGradient.addColorStop(1, 'rgba(244, 63, 94, 0.0)');
+
+    // Historical downward trajectory from Nov 28, 2024 entry ($41,538.46) into current loss zone (~$24,000)
+    const initialLabels = [
+      'Nov 28, 24', 'Jan 2025', 'Apr 2025', 'Jul 2025',
+      'Oct 2025', 'Jan 2026', 'Apr 2026', 'Jul 2026',
+      'Oct 2026', 'Dec 2026', 'Live -6s', 'Live -4s', 'Live -2s', 'Now'
+    ];
+    const initialPrices = [
+      41538.46, 39200.00, 36850.00, 34100.00,
+      32450.00, 30200.00, 28900.00, 27150.00,
+      25800.00, 24650.00, 24210.00, 23890.00, 24120.00, 24000.00
+    ];
+
+    const assetChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: initialLabels,
+        datasets: [{
+          label: 'NVT Price (USD) — Loss Drawdown',
+          data: initialPrices,
+          borderColor: '#f43f5e',
+          backgroundColor: redGradient,
+          borderWidth: 2.5,
+          pointRadius: (ctx) => (ctx.dataIndex === 0 || ctx.dataIndex === ctx.dataset.data.length - 1 ? 4.5 : 0),
+          pointBackgroundColor: (ctx) => (ctx.dataIndex === 0 ? '#fbbf24' : '#f43f5e'),
+          pointHoverRadius: 5,
+          pointHoverBackgroundColor: '#f43f5e',
+          fill: true,
+          tension: 0.32
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 350 },
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleColor: '#94a3b8',
+            bodyColor: '#f8fafc',
+            borderColor: '#f43f5e',
+            borderWidth: 1,
+            padding: 10,
+            displayColors: false,
+            callbacks: {
+              label: function(context) {
+                const price = context.parsed.y;
+                const impliedBal = price * heldUnits + availableCash;
+                const pnl = impliedBal - INITIAL_INVESTMENT;
+                return [
+                  `Coin Price: ${formatCurrency(price)}`,
+                  `Wallet Bal: ${formatCurrency(impliedBal)} (${formatSignedCurrency(pnl)})`
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(51, 65, 85, 0.25)', drawBorder: false },
+            ticks: { color: '#64748b', font: { size: 11, family: 'JetBrains Mono' }, maxRotation: 0 }
+          },
+          y: {
+            position: 'right',
+            suggestedMin: 21000,
+            suggestedMax: 43000,
+            grid: { color: 'rgba(51, 65, 85, 0.25)', drawBorder: false },
+            ticks: {
+              color: '#94a3b8',
+              font: { size: 11, family: 'JetBrains Mono' },
+              callback: function(value) {
+                return '$' + value.toLocaleString();
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // Simulate continuous live price fluctuations (up & down) synced with wallet balance
+    function tickAssetMarket() {
+      // Mean-reverting random walk around $24,000 so balance fluctuates realistically around $26,000
+      const meanTarget = 24000;
+      const pullToMean = (meanTarget - currentAssetPrice) * 0.08;
+      const randomShock = (Math.random() - 0.5) * 680; // swings between -$340 and +$340 per tick
+      const nextPrice = Math.max(21500, Math.min(26800, currentAssetPrice + pullToMean + randomShock));
+
+      const tickUp = nextPrice >= currentAssetPrice;
+      currentAssetPrice = nextPrice;
+
+      if (currentAssetPrice < sessionLow) sessionLow = currentAssetPrice;
+      if (currentAssetPrice > sessionHigh) sessionHigh = currentAssetPrice;
+
+      // Update price UI
+      const priceEl = document.getElementById('liveAssetPrice');
+      priceEl.textContent = formatCurrency(currentAssetPrice);
+      priceEl.className = tickUp
+        ? 'font-mono-num text-2xl sm:text-3xl font-extrabold text-emerald-400 transition-colors duration-200'
+        : 'font-mono-num text-2xl sm:text-3xl font-extrabold text-rose-400 transition-colors duration-200';
+
+      document.getElementById('miniPriceTag').textContent = formatCurrency(currentAssetPrice);
+      document.getElementById('sessionRange').textContent = `${formatCurrency(sessionLow)} – ${formatCurrency(sessionHigh)}`;
+
+      // Update loss badge relative to Nov 28, 2024 entry unit price ($41,538.46)
+      const lossFromEntryPct = ((currentAssetPrice - ENTRY_UNIT_PRICE) / ENTRY_UNIT_PRICE) * 100;
+      const badgeEl = document.getElementById('priceChangeBadge');
+      badgeEl.textContent = `${lossFromEntryPct >= 0 ? '+' : ''}${lossFromEntryPct.toFixed(2)}%`;
+      badgeEl.className = lossFromEntryPct < 0
+        ? 'font-mono-num text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30'
+        : 'font-mono-num text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+
+      // Push live point to chart while keeping Nov 28, 2024 entry anchor at index 0
+      const nowTime = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      assetChart.data.labels.splice(1, 1);
+      assetChart.data.labels.push(nowTime);
+      assetChart.data.datasets[0].data.splice(1, 1);
+      assetChart.data.datasets[0].data.push(Number(currentAssetPrice.toFixed(2)));
+      assetChart.update();
+
+      // Immediately sync wallet balance & loss metrics with new coin price
+      updatePortfolioMetrics();
+    }
+
+    setInterval(tickAssetMarket, 1500);
+
+    // ==========================================
+    // 4. BUY & LOCKED SELL HANDLERS
+    // ==========================================
+    function handleBuyAsset() {
+      const amountUsd = parseFloat(document.getElementById('tradeAmountUsd').value);
+      const feedback = document.getElementById('tradeFeedback');
+
+      if (isNaN(amountUsd) || amountUsd <= 0) {
+        feedback.textContent = 'Please enter a valid USD amount to buy NVT.';
+        feedback.className = 'text-xs rounded-lg p-2.5 border bg-rose-500/10 border-rose-500/30 text-rose-300 block';
+        return;
+      }
+
+      const addedUnits = amountUsd / currentAssetPrice;
+      heldUnits += addedUnits;
+      updatePortfolioMetrics();
+
+      feedback.textContent = `Executed Buy: Added ${addedUnits.toFixed(6)} NVT (${formatCurrency(amountUsd)}) at ${formatCurrency(currentAssetPrice)}/NVT.`;
+      feedback.className = 'text-xs rounded-lg p-2.5 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300 block';
+    }
+
+    function openSellLockModal() {
+      const modal = document.getElementById('sellLockModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateLiveClock();
+    }
+
+    function closeSellLockModal() {
+      const modal = document.getElementById('sellLockModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyAccountNumber() {
+      navigator.clipboard.writeText('1131704218');
+      const btn = document.getElementById('copyAccBtn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('text-emerald-400', 'border-emerald-500/40');
+      setTimeout(() => {
+        btn.textContent = 'Copy ID';
+        btn.classList.remove('text-emerald-400', 'border-emerald-500/40');
+      }, 1800);
+    }
+
+    // ==========================================
+    // 5. WITHDRAWAL HISTORY (8 INSTALLMENTS = $18,000)
+    // ==========================================
+    const withdrawalHistory = [
+      { id: 'WD-2024-8814', date: 'November 28, 2024', method: 'Wire •••• 4218', amount: 2500.00 },
+      { id: 'WD-2024-8492', date: 'November 21, 2024', method: 'Wire •••• 4218', amount: 2000.00 },
+      { id: 'WD-2024-8105', date: 'November 14, 2024', method: 'Wire •••• 4218', amount: 2500.00 },
+      { id: 'WD-2024-7761', date: 'November 05, 2024', method: 'Wire •••• 4218', amount: 2000.00 },
+      { id: 'WD-2024-7390', date: 'October 27, 2024',  method: 'Wire •••• 4218', amount: 2500.00 },
+      { id: 'WD-2024-6984', date: 'October 18, 2024',  method: 'Wire •••• 4218', amount: 2000.00 },
+      { id: 'WD-2024-6520', date: 'October 09, 2024',  method: 'Wire •••• 4218', amount: 2500.00 },
+      { id: 'WD-2024-6109', date: 'September 30, 2024',method: 'Wire •••• 4218', amount: 2000.00 }
+    ];
+
+    function renderWithdrawals() {
+      const tbody = document.getElementById('withdrawalTableBody');
+      tbody.innerHTML = withdrawalHistory.map((item, idx) => `
+        <tr class="hover:bg-slate-800/30 transition">
+          <td class="py-3 px-4 font-mono-num text-xs text-slate-400">0${idx + 1}</td>
+          <td class="py-3 px-4 font-mono-num text-xs font-semibold text-cyan-400">${item.id}</td>
+          <td class="py-3 px-4 text-xs text-slate-200">${item.date}</td>
+          <td class="py-3 px-4 font-mono-num text-xs text-slate-400">${item.method}</td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Completed
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right font-mono-num font-semibold text-slate-100">${formatCurrency(item.amount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    renderWithdrawals();
+    updatePortfolioMetrics();
+  </script>
+</body>
+</html>
